@@ -1,11 +1,11 @@
 import { useState } from "react";
 
 function Player({ name, symbol, setName}){
-    const [actv, setActv] = useState(false); 
+    const [isEditing, setisEditing] = useState(false); 
     const [playerName, setplayerName] = useState("");
 
     function handleClick(){
-        setActv(true);
+        setisEditing(true);
         setplayerName(name);
     }
     function handleplayerName(option){
@@ -16,11 +16,11 @@ function Player({ name, symbol, setName}){
             }
             else{
                 setName(playerName);
-                setActv(false);
+                setisEditing(false);
             }
         }
         else if(option === "cancel"){
-            setActv(false);
+            setisEditing(false);
         }
     }
 
@@ -28,7 +28,7 @@ function Player({ name, symbol, setName}){
         <li>
             <span className="player">
             <span className="player-name">
-                {actv? <input 
+                {isEditing? <input 
                 type="text" 
                 value={playerName} 
                 placeholder={name}
@@ -38,9 +38,9 @@ function Player({ name, symbol, setName}){
             </span>
             <span className="player-symbol">{symbol}</span>
             </span>
-            {actv? <button onClick={() => handleplayerName("save")} >Save</button>
+            {isEditing? <button onClick={() => handleplayerName("save")} >Save</button>
             :  <button onClick={handleClick} >Edit</button>}
-            {actv? <button onClick={() => handleplayerName("cancel")} >Cancel</button>: ""}
+            {isEditing? <button onClick={() => handleplayerName("cancel")} >Cancel</button>: ""}
         </li>
     )
 }
