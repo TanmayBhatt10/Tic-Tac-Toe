@@ -36,7 +36,7 @@ function Player({ name, symbol, setName}){
                 />
                 : name}
             </span>
-            <span className="player-symbol">{symbol}</span>
+            <span className="player-symbol">"{symbol}"</span>
             </span>
             {isEditing? <button onClick={() => handleplayerName("save")} >Save</button>
             :  <button onClick={handleClick} >Edit</button>}
