@@ -2,6 +2,14 @@ import { useState } from "react";
 import Player from "./components/player";
 import GameBoard from "./components/gameBoard";
 import Log from "./components/Log";
+import { WINNING_COMBINATIONS } from "./WinningCombinations.js"
+import GameOver from "./components/GameOver.jsx";
+
+const initialBoard = [
+    [null,null,null],
+    [null,null,null],
+    [null,null,null]
+];
 
 function fetchActivePlayer(gameTurn){
   let currentPlayer = 'X';
@@ -15,16 +23,39 @@ function fetchActivePlayer(gameTurn){
 
 function App() {
   const [gameTurn, setGameTurns] = useState([]);
-  const [player1, setPlayer1] = useState("Player 1");
-  const [player2, setPlayer2] = useState("Player 2");
-  // const [actvplr, setActvPlr] = useState('X');
-
+  const [players, setPlayers] = useState({
+    X: "Player 1",
+    O: "Player 2"
+  });
+  
   const actvPlr = fetchActivePlayer(gameTurn);
 
+  let gameBoard = initialBoard;
+
+  for(const turn of gameTurn){
+        const {cell, player} = turn;
+        const {row, col} = cell;
+
+        gameBoard[row][col] = player;
+  }
+  
+  let winner;
+
+  for(const combination of WINNING_COMBINATIONS){
+    const firstCellSymbol = gameBoard[combination[0].row][combination[0].column];
+    const secondCellSymbol = gameBoard[combination[1].row][combination[1].column];
+    const thirdCellSymbol = gameBoard[combination[2].row][combination[2].column];
+
+    if(firstCellSymbol && firstCellSymbol === secondCellSymbol && firstCellSymbol === thirdCellSymbol){
+      winner = firstCellSymbol;
+    }
+  }
+
+  const isDraw = gameTurn.length === 9 && !winner;
+
   function handleCellSelect(rowIndex, colIndex){
-    // setActvPlr((activeplayer) => activeplayer === 'X'? 'O' : 'X');
+
     setGameTurns(prev => {
-    
       const currentPlayer = fetchActivePlayer(prev);
 
       const updatedTurns = [
@@ -40,12 +71,13 @@ function App() {
     <main>
       <div id="game-container">
         <ol id="players" className="highlight-player">
-          <Player name={player1} symbol="X" setName={setPlayer1} isActive={actvPlr === 'X'}/>
-          <Player name={player2} symbol="O" setName={setPlayer2} isActive={actvPlr === 'O'}/>
+          <Player name={players.X} symbol="X" setName={setPlayers} isActive={actvPlr === 'X'}/>
+          <Player name={players.O} symbol="O" setName={setPlayers} isActive={actvPlr === 'O'}/>
         </ol>
+        {( winner || isDraw ) && <GameOver winner={winner} isDraw={isDraw}/>}
         <GameBoard 
           onCellSelect={handleCellSelect} 
-          turns = {gameTurn}
+          board = {gameBoard}
         />
       </div>
       <Log turnList={gameTurn} />

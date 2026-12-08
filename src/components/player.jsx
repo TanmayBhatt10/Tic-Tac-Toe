@@ -15,7 +15,10 @@ function Player({ name, symbol, setName, isActive}){
                 return;
             }
             else{
-                setName(playerName);
+                setName(prev => ({
+                    ...prev,
+                    [symbol]: playerName
+                }));
                 setisEditing(false);
             }
         }
