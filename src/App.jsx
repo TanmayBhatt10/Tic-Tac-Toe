@@ -5,7 +5,11 @@ import Log from "./components/Log";
 import { WINNING_COMBINATIONS } from "./WinningCombinations.js"
 import GameOver from "./components/GameOver.jsx";
 
-const initialBoard = [
+const PLAYERS = {
+  X: 'Player 1',
+  O: 'Player 2'
+}
+const INITIAL_GAME_BOARD = [
     [null,null,null],
     [null,null,null],
     [null,null,null]
@@ -21,24 +25,7 @@ function fetchActivePlayer(gameTurn){
   return currentPlayer;
 }
 
-function App() {
-  const [gameTurn, setGameTurns] = useState([]);
-  const [players, setPlayers] = useState({
-    'X': "Player 1",
-    'O': "Player 2"
-  });
-  
-  const actvPlr = fetchActivePlayer(gameTurn);
-
-  let gameBoard = [...initialBoard.map(array => [...array])];
-
-  for(const turn of gameTurn){
-      const {cell, player} = turn;
-      const {row, col} = cell;
-
-      gameBoard[row][col] = player;
-  }
-  
+function deciedeWinner(gameBoard, players){
   let winner;
 
   for(const combination of WINNING_COMBINATIONS){
@@ -46,10 +33,39 @@ function App() {
     const secondCellSymbol = gameBoard[combination[1].row][combination[1].column];
     const thirdCellSymbol = gameBoard[combination[2].row][combination[2].column];
 
-    if(firstCellSymbol && firstCellSymbol === secondCellSymbol && firstCellSymbol === thirdCellSymbol){
+    if(
+      firstCellSymbol && 
+      firstCellSymbol === secondCellSymbol && 
+      firstCellSymbol === thirdCellSymbol
+    ){
       winner = players[firstCellSymbol];
     }
   }
+
+  return winner
+}
+
+function deciedeGameBoard(gameTurn){
+  let gameBoard = [...INITIAL_GAME_BOARD.map(array => [...array])];
+
+  for(const turn of gameTurn){
+      const {cell, player} = turn;
+      const {row, col} = cell;
+
+      gameBoard[row][col] = player;
+  }
+
+  return gameBoard;
+}
+function App() {
+  const [gameTurn, setGameTurns] = useState([]);
+  const [players, setPlayers] = useState(PLAYERS);
+  
+  const actvPlr = fetchActivePlayer(gameTurn);
+
+  const gameBoard = deciedeGameBoard(gameTurn);
+  
+  const winner = deciedeWinner(gameBoard, players);
 
   const isDraw = gameTurn.length === 9 && !winner;
 
