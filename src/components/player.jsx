@@ -6,7 +6,9 @@ function Player({ name, symbol, setName, isActive}){
 
     function handleClick(){
         setisEditing(true);
-        setplayerName(name);
+        if(isEditing){
+            setName(symbol, playerName);
+        }
     }
     function handleplayerName(option){
         if(option === "save"){
@@ -15,10 +17,7 @@ function Player({ name, symbol, setName, isActive}){
                 return;
             }
             else{
-                setName(prev => ({
-                    ...prev,
-                    [symbol]: playerName
-                }));
+                setName(symbol, playerName);;
                 setisEditing(false);
             }
         }
